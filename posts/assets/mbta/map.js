@@ -3,57 +3,48 @@
   const integer = new Intl.NumberFormat("en-US", { maximumFractionDigits: 0 });
   const signed = new Intl.NumberFormat("en-US", { maximumFractionDigits: 0, signDisplay: "always" });
   const lineColors = {
-    "Blue Line": "#1555a0",
-    "Green Line": "#218248",
-    "Orange Line": "#bc590a",
-    "Red Line": "#bd2d34",
-    "Silver Line": "#65747b"
+    "Blue Line": "#003DA5",
+    "Green Line": "#00843D",
+    "Orange Line": "#ED8B00",
+    "Red Line": "#DA291C",
+    "Silver Line": "#7C878E"
   };
-  const changeScale = {
-    field: "change_per_day",
-    title: "Change in daily entries",
-    note: "Weekday-adjusted estimate",
-    colors: ["#8b432f", "#b5664a", "#65777a", "#2d8a81", "#106760"],
-    thresholds: [-10000, -2000, 2000, 10000],
-    labels: ["−10k", "−2k", "+2k", "+10k"]
-  };
-  const volumeScale = {
-    title: "Mean daily entries",
-    colors: ["#748b91", "#608389", "#46777e", "#246b75", "#114c5b"],
-    thresholds: [20000, 40000, 60000, 80000],
-    labels: ["20k", "40k", "60k", "80k"]
-  };
+  const volumeScale = { title: "Mean daily entries", maximum: 90000 };
   const metrics = {
-    change: changeScale,
+    change: {
+      field: "change_per_day",
+      title: "Size of daily change",
+      note: "Thicker lines show larger gains or losses",
+      maximum: 18000
+    },
     2022: { ...volumeScale, field: "mean_2022", note: "July 5–August 31, 2022" },
     2023: { ...volumeScale, field: "mean_2023", note: "July 5–August 31, 2023" }
   };
   const assetUrl = new URL("data.json", document.currentScript.src);
   const metricButtons = [...document.querySelectorAll("[data-metric]")];
   const routeLayers = new Map();
+  const routeOutlines = new Map();
   const lineButtons = new Map();
   let selected = "Blue Line";
   let metric = "change";
 
-  function metricColor(value, scale) {
-    const category = scale.thresholds.findIndex(boundary => value < boundary);
-    return scale.colors[category === -1 ? scale.colors.length - 1 : category];
+  function lineWidth(value, maximum) {
+    return 3.5 + 6.5 * Math.min(Math.abs(value) / maximum, 1);
   }
 
   function updateView(lines) {
     const scale = metrics[metric];
     get("legend-title").textContent = scale.title;
     get("legend-note").textContent = scale.note;
-    get("legend-bar").replaceChildren(...scale.colors.map(color => {
-      const swatch = document.createElement("span");
-      swatch.style.backgroundColor = color;
-      return swatch;
-    }));
-    get("legend-ticks").replaceChildren(...scale.labels.map((label, index) => {
-      const tick = document.createElement("span");
-      tick.textContent = label;
-      tick.style.left = ((index + 1) / scale.colors.length * 100) + "%";
-      return tick;
+    get("legend-scale").replaceChildren(...[0, scale.maximum / 2, scale.maximum].map(value => {
+      const sample = document.createElement("span");
+      const stroke = document.createElement("i");
+      stroke.style.height = lineWidth(value, scale.maximum) + "px";
+      stroke.setAttribute("aria-hidden", "true");
+      const label = document.createElement("span");
+      label.textContent = value === 0 ? "0" : value / 1000 + "k";
+      sample.append(stroke, label);
+      return sample;
     }));
     metricButtons.forEach(button => button.setAttribute("aria-pressed", String(button.dataset.metric === metric)));
 
@@ -65,7 +56,16 @@
       button.setAttribute("aria-pressed", String(chosen));
       amount.textContent = (metric === "change" ? signed : integer).format(value);
       if (layer) {
-        layer.setStyle({ color: metricColor(value, scale), weight: chosen ? 8 : 5.5, opacity: 1 });
+        const width = lineWidth(value, scale.maximum);
+        layer.setStyle({ color: lineColors[line.line], weight: width });
+        routeOutlines.get(line.line).setStyle({
+          weight: width + (chosen ? 5 : 3),
+          color: chosen ? "#244649" : "#fff",
+          opacity: chosen ? 0.38 : 0.96
+        });
+        const tooltip = document.createElement("span");
+        tooltip.textContent = line.line + " · " + amount.textContent + " entries/day";
+        layer.setTooltipContent(tooltip);
         if (chosen) layer.bringToFront();
       }
     }
@@ -93,10 +93,13 @@
 
     L.geoJSON(data.routes, {
       interactive: false,
-      style: { color: "#fff", weight: 10, opacity: 0.94 }
+      style: { color: "#fff", weight: 8, opacity: 0.94 },
+      onEachFeature(feature, layer) {
+        routeOutlines.set(feature.properties.line, layer);
+      }
     }).addTo(map);
     const routes = L.geoJSON(data.routes, {
-      style: { color: "#106760", weight: 6 },
+      style: feature => ({ color: lineColors[feature.properties.line], weight: 5 }),
       onEachFeature(feature, layer) {
         const line = feature.properties.line;
         routeLayers.set(line, layer);

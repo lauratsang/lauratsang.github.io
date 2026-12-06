@@ -39,11 +39,9 @@
   padding: 12px 15px; border-top: 1px solid var(--mbta-border); font-size: .88rem; line-height: 1.4;
 }
 .mbta-legend-subtitle { display: block; color: var(--mbta-muted); font-size: .82rem; }
-.mbta-legend-scale { flex: 1 1 135px; min-width: 105px; }
-.mbta-legend-bar { display: flex; min-height: 8px; border-radius: 2px; border: 1px solid #a2b2b4; overflow: hidden; }
-.mbta-legend-bar span { flex: 1; }
-.mbta-legend-ticks { position: relative; height: 1.2em; margin-top: 4px; color: var(--mbta-muted); font-size: .79rem; white-space: nowrap; }
-.mbta-legend-ticks span { position: absolute; transform: translateX(-50%); }
+.mbta-legend-scale { display: flex; flex: 1 1 120px; min-width: 104px; gap: 11px; justify-content: center; }
+.mbta-legend-scale > span { display: grid; grid-template-rows: 12px auto; justify-items: center; align-items: center; color: var(--mbta-muted); font-size: .81rem; }
+.mbta-legend-scale i { width: 27px; border-radius: 8px; background: #42585d; }
 .mbta-tunnel-key { display: inline-flex; gap: 6px; align-items: center; white-space: nowrap; }
 .mbta-tunnel-key span { width: 18px; border-top: 3px solid #4c344f; }
 .mbta-sidebar { border-left: 1px solid var(--mbta-border); padding: 18px 16px; background: var(--mbta-surface); }
