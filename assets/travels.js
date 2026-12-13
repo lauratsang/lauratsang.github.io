@@ -218,7 +218,10 @@
     date.className = 'journal-entry-date';
     date.dateTime = item.date;
     date.textContent = new Intl.DateTimeFormat('en-US', { month: 'long', day: 'numeric', year: 'numeric', timeZone: 'UTC' }).format(new Date(item.date + 'T12:00:00Z'));
-    reflection.append(close, gallery, date, title, prose);
+    reflection.append(close);
+    if (gallery.childElementCount) reflection.append(gallery);
+    reflection.append(date, title);
+    if (prose.childElementCount) reflection.append(prose);
     reflection.hidden = false;
     close.focus({ preventScroll: true });
   }
@@ -228,13 +231,15 @@
   const hikes = [
     { route: window.ARTHURS_SEAT_ROUTE, photos: window.ARTHURS_SEAT_PHOTOS, title: 'Arthur’s Seat hike · Edinburgh', date: '2026-10-06', dateSource: 'photo metadata', label: 'Edinburgh · Arthur’s Seat hike', location: [55.95, -3.19], gpx: 'ArthursSeat_Afternoon_Hike.gpx', note: 'The route we took, recorded on our afternoon hike.' },
     { route: window.BEEHIVE_ROUTE, photos: window.BEEHIVE_PHOTOS, title: 'The Beehive · Maine', date: '2026-07-13', dateSource: 'photo metadata', label: 'Maine · The Beehive', continent: 'North America', gpx: 'Acadia-Beehive.gpx' },
-    { route: window.GLYMUR_ROUTE, photos: window.GLYMUR_PHOTOS, title: 'Glymur waterfall · Iceland', date: '2026-10-02', dateSource: 'GPX', label: 'Iceland · Glymur waterfall', gpx: 'Glymur_Morning_Hike.gpx', note: 'Our recorded route to Glymur waterfall, with photos matched to the hike by capture time.' }
+    { route: window.GLYMUR_ROUTE, photos: window.GLYMUR_PHOTOS, title: 'Glymur waterfall · Iceland', date: '2026-10-02', dateSource: 'GPX', label: 'Iceland · Glymur waterfall', gpx: 'Glymur_Morning_Hike.gpx', note: 'Our recorded route to Glymur waterfall, with photos matched to the hike by capture time.' },
+    { route: window.YOSEMITE_ROUTE, photos: window.YOSEMITE_PHOTOS, title: 'Yosemite hike · California', date: '2026-11-22', dateSource: 'GPX', label: 'California · Yosemite hike', continent: 'North America', gpx: 'Yosemite_Hike.gpx' }
   ].filter(item => item.route);
   let activePhoto;
   hikes.forEach(item => {
     const hike = item.route;
     const photoLayer = L.layerGroup();
     (item.photos || []).forEach(photo => {
+      if (!photo.coordinates) return;
       const image = document.createElement('img');
       image.src = photo.photo;
       image.alt = photo.alt;
