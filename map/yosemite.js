@@ -148,7 +148,6 @@ window.YOSEMITE_PHOTOS = [
   { photo: 'assets/images/travels/yosemite_1.jpg', alt: 'A little snowman beside a river below the cliffs of Yosemite Valley.' },
   { photo: 'assets/images/travels/yosemite_2.jpg', alt: 'Tall tree trunks rising from a snowy forest floor.' },
   { photo: 'assets/images/travels/yosemite_3.jpg', alt: 'Smoke hangs over Yosemite Valley beneath snow-covered granite peaks.' },
-  // These two photos were taken while the GPX track was recording.
-  { photo: 'assets/images/travels/yosemite_4.jpg', alt: 'Hikers on a snowy trail beside a large fallen tree.', coordinates: [37.7654190, -119.8065570] },
-  { photo: 'assets/images/travels/yosemite_5.jpg', alt: 'Snow-covered evergreens seen through tall trees along the trail.', coordinates: [37.7627370, -119.8058210] }
+  // This photo was taken while the GPX track was recording.
+  { photo: 'assets/images/travels/yosemite_4.jpg', alt: 'Hikers on a snowy trail beside a large fallen tree.', coordinates: [37.7654190, -119.8065570] }
 ];
